@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>補助金マッチングツール</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --primary-light: #e8f0fe;
+      --accent: #0e9f6e;
+      --accent-light: #def7ec;
+      --warn: #e3a008;
+      --warn-light: #fdf6b2;
+      --danger: #e02424;
+      --danger-light: #fde8e8;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 28px 24px 24px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    header p {
+      margin-top: 6px;
+      font-size: .9rem;
+      opacity: .85;
+    }
+
+    /* ── Step indicator ── */
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      background: var(--primary-dark);
+      padding-bottom: 20px;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .85rem;
+      color: rgba(255,255,255,.55);
+      padding: 6px 20px;
+    }
+    .step.active { color: #fff; }
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .8rem;
+    }
+    .step.active .step-num { background: #fff; color: var(--primary); }
+    .step-arrow { color: rgba(255,255,255,.3); font-size: .75rem; }
+
+    /* ── Main layout ── */
+    main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+
+    /* ── Section card ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+    label.field-label {
+      display: block;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: .95rem;
+      background: #fff;
+      color: var(--gray-800);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    select:focus { outline: none; border-color: var(--primary); }
+
+    /* ── Radio group ── */
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .radio-group input[type="radio"] { display: none; }
+    .radio-group label {
+      padding: 8px 16px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 20px;
+      font-size: .875rem;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+    .radio-group input[type="radio"]:checked + label {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ── Checkbox grid ── */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+    .checkbox-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .checkbox-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+    .checkbox-item span { font-size: .9rem; line-height: 1.4; }
+    .checkbox-item.checked { border-color: var(--primary); background: var(--primary-light); }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      letter-spacing: .05em;
+    }
+    .btn-submit:hover { opacity: .9; }
+    .btn-submit:active { transform: scale(.99); }
+
+    /* ── Results ── */
+    #results { display: none; }
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .result-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .result-count {
+      font-size: .85rem;
+      color: var(--gray-600);
+      background: var(--gray-100);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── Result card ── */
+    .result-card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border: 1.5px solid var(--gray-200);
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .result-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,.1); }
+
+    .result-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .result-name {
+      font-size: 1rem;
+      font-weight: 700;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-national { background: var(--primary-light); color: var(--primary); }
+    .badge-prefecture { background: var(--accent-light); color: var(--accent); }
+    .badge-municipal { background: var(--warn-light); color: var(--warn); }
+    .badge-urgent { background: var(--danger-light); color: var(--danger); }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--gray-50);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: .72rem; color: var(--gray-400); font-weight: 600; letter-spacing: .05em; margin-bottom: 2px; }
+    .stat-value { font-size: 1rem; font-weight: 700; color: var(--gray-800); }
+
+    .result-notes {
+      font-size: .82rem;
+      color: var(--gray-600);
+      background: var(--gray-50);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .matched-conditions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cond-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .cond-tag-need { background: #ede9fe; color: #5b21b6; }
+    .cond-tag-bonus { background: var(--accent-light); color: #065f46; }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      font-size: .875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .btn-link:hover { opacity: .85; }
+
+    .no-match {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray-600);
+    }
+    .no-match .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .no-match p { font-size: .95rem; }
+
+    .btn-reset {
+      display: block;
+      margin: 24px auto 0;
+      padding: 10px 28px;
+      background: transparent;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: .875rem;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-reset:hover { border-color: var(--primary); color: var(--primary); }
+
+    .notice {
+      font-size: .78rem;
+      color: var(--gray-400);
+      text-align: center;
+      margin-top: 28px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 20px 16px 16px; }
+      .card { padding: 18px 16px; }
+      .result-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>補助金マッチングツール</h1>
+  <p>事業者情報を入力するだけで、受給可能性の高い補助金をリストアップします</p>
+</header>
+
+<div class="steps">
+  <div class="step active" id="step1-indicator">
+    <div class="step-num">1</div>
+    <span>事業者情報の入力</span>
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step" id="step2-indicator">
+    <div class="step-num">2</div>
+    <span>マッチング結果</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- Phase 1: 入力フォーム -->
+  <div id="form-section">
+
+    <!-- A: 事業者基本情報 -->
+    <div class="card">
+      <div class="card-title">A. 事業者基本情報</div>
+
+      <div class="form-group">
+        <label class="field-label">事業者区分 <span style="color:var(--danger)">*</span></label>
+        <div class="radio-group" id="biz-type-group">
+          <input type="radio" name="biz_type" id="bt1" value="中小企業" />
+          <label for="bt1">中小企業</label>
+          <input type="radio" name="biz_type" id="bt2" value="小規模事業者" />
+          <label for="bt2">小規模事業者</label>
+          <input type="radio" name="biz_type" id="bt3" value="個人事業主" />
+          <label for="bt3">個人事業主</label>
+          <input type="radio" name="biz_type" id="bt4" value="中堅企業" />
+          <label for="bt4">中堅企業</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="industry">業種</label>
+        <select id="industry">
+          <option value="全業種">選択してください（全業種共通）</option>
+          <option value="製造業">製造業</option>
+          <option value="建設業">建設業</option>
+          <option value="卸売業">卸売業</option>
+          <option value="小売業">小売業</option>
+          <option value="サービス業">サービス業</option>
+          <option value="IT・情報通信">IT・情報通信</option>
+          <option value="農林水産">農林水産</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="employees">従業員数</label>
+        <select id="employees">
+          <option value="0">0人（本人のみ）</option>
+          <option value="3">1〜5人</option>
+          <option value="13">6〜20人</option>
+          <option value="35">21〜50人</option>
+          <option value="75">51〜100人</option>
+          <option value="200">101〜300人</option>
+          <option value="400">301人以上</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="prefecture">所在地（都道府県）</label>
+        <select id="prefecture">
+          <option value="全国">都道府県を選択（スキップ可）</option>
+          <option value="北海道">北海道</option>
+          <option value="青森県">青森県</option>
+          <option value="岩手県">岩手県</option>
+          <option value="宮城県">宮城県</option>
+          <option value="秋田県">秋田県</option>
+          <option value="山形県">山形県</option>
+          <option value="福島県">福島県</option>
+          <option value="茨城県">茨城県</option>
+          <option value="栃木県">栃木県</option>
+          <option value="群馬県">群馬県</option>
+          <option value="埼玉県">埼玉県</option>
+          <option value="千葉県">千葉県</option>
+          <option value="東京都">東京都</option>
+          <option value="神奈川県">神奈川県</option>
+          <option value="新潟県">新潟県</option>
+          <option value="富山県">富山県</option>
+          <option value="石川県">石川県</option>
+          <option value="福井県">福井県</option>
+          <option value="山梨県">山梨県</option>
+          <option value="長野県">長野県</option>
+          <option value="岐阜県">岐阜県</option>
+          <option value="静岡県">静岡県</option>
+          <option value="愛知県">愛知県</option>
+          <option value="三重県">三重県</option>
+          <option value="滋賀県">滋賀県</option>
+          <option value="京都府">京都府</option>
+          <option value="大阪府">大阪府</option>
+          <option value="兵庫県">兵庫県</option>
+          <option value="奈良県">奈良県</option>
+          <option value="和歌山県">和歌山県</option>
+          <option value="鳥取県">鳥取県</option>
+          <option value="島根県">島根県</option>
+          <option value="岡山県">岡山県</option>
+          <option value="広島県">広島県</option>
+          <option value="山口県">山口県</option>
+          <option value="徳島県">徳島県</option>
+          <option value="香川県">香川県</option>
+          <option value="愛媛県">愛媛県</option>
+          <option value="高知県">高知県</option>
+          <option value="福岡県">福岡県</option>
+          <option value="佐賀県">佐賀県</option>
+          <option value="長崎県">長崎県</option>
+          <option value="熊本県">熊本県</option>
+          <option value="大分県">大分県</option>
+          <option value="宮崎県">宮崎県</option>
+          <option value="鹿児島県">鹿児島県</option>
+          <option value="沖縄県">沖縄県</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- B: 課題・取り組み意向 -->
+    <div class="card">
+      <div class="card-title">B. 課題・取り組み意向（複数選択可）</div>
+      <div class="checkbox-grid" id="needs-group">
+        <label class="checkbox-item">
+          <input type="checkbox" value="IT・AI導入" />
+          <span>IT・ソフトウェア・AIツールを導入したい</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="販路開拓" />
+          <span>新しい販路を開拓したい（チラシ・Web・展示会等）</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="設備投資" />
+          <span>新製品・新サービスの開発や設備投資を行いたい</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="新事業進出" />
+          <span>新規事業に進出したい</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="大規模投資" />
+          <span>工場・施設の新設や大規模な設備投資を検討している</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="事業承継" />
+          <span>事業承継・M&Aを検討している</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- C: 加点・特例条件 -->
+    <div class="card">
+      <div class="card-title">C. 加点・特例条件（複数選択可）</div>
+      <div class="checkbox-grid" id="bonus-group">
+        <label class="checkbox-item">
+          <input type="checkbox" value="インボイス登録" />
+          <span>インボイス発行事業者として登録済み（または登録予定）</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="賃上げ実施" />
+          <span>従業員の賃上げを実施する（または実施予定）</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="賃上げ3.5%以上" />
+          <span>賃上げ目標が年平均3.5%以上</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="地方圏立地" />
+          <span>投資・事業拠点が地方圏（三大都市圏以外）</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="error-msg" style="display:none; color:var(--danger); font-size:.875rem; margin-bottom:12px; padding:10px 14px; background:var(--danger-light); border-radius:8px;">
+      事業者区分を選択してください。
+    </div>
+
+    <button class="btn-submit" onclick="runMatch()">マッチングを実行する →</button>
+  </div>
+
+  <!-- Phase 2: 結果 -->
+  <div id="results">
+    <div class="result-header">
+      <h2>マッチング結果</h2>
+      <span class="result-count" id="result-count">0件</span>
+    </div>
+    <div id="result-list"></div>
+    <button class="btn-reset" onclick="resetForm()">← 条件を変更する</button>
+    <p class="notice">
+      ※ 本ツールはあくまで参考情報の提供を目的としており、受給を保証するものではありません。<br>
+      申請前は必ず各補助金の公式サイトで最新情報・要件をご確認ください。
+    </p>
+  </div>
+
+</main>
+
+<script>
+  // ── チェックボックスの視覚状態を同期 ──
+  document.querySelectorAll(".checkbox-item input[type='checkbox']").forEach(cb => {
+    cb.addEventListener("change", () => {
+      cb.closest(".checkbox-item").classList.toggle("checked", cb.checked);
+    });
+  });
+
+  // ── 三大都市圏（地方圏判定に使用） ──
+  const METRO = new Set(["東京都","神奈川県","埼玉県","千葉県","大阪府","兵庫県","京都府","愛知県"]);
+
+  // ── 締切まで何日か ──
+  function daysUntil(dateStr) {
+    if (!dateStr) return Infinity;
+    const diff = new Date(dateStr) - new Date();
+    return Math.ceil(diff / 86400000);
+  }
+
+  // ── 持続化補助金の動的上限計算 ──
+  function calcJizokukaMax(subsidy, bonuses) {
+    let max = 50;
+    if (bonuses.includes("インボイス登録")) max += 50;
+    if (bonuses.includes("賃上げ実施")) max += 150;
+    return Math.min(max, subsidy.amount.max_man_yen);
+  }
+
+  // ── メインのマッチング関数 ──
+  async function runMatch() {
+    // バリデーション
+    const bizType = document.querySelector('input[name="biz_type"]:checked')?.value;
+    if (!bizType) {
+      document.getElementById("error-msg").style.display = "block";
+      return;
+    }
+    document.getElementById("error-msg").style.display = "none";
+
+    const industry = document.getElementById("industry").value;
+    const employees = parseInt(document.getElementById("employees").value, 10);
+    const prefecture = document.getElementById("prefecture").value;
+    const isRural = prefecture !== "全国" && !METRO.has(prefecture);
+
+    const needs = [...document.querySelectorAll("#needs-group input:checked")].map(e => e.value);
+    const bonuses = [...document.querySelectorAll("#bonus-group input:checked")].map(e => e.value);
+
+    // JSON 読み込み
+    let data;
+    try {
+      const res = await fetch("data/subsidies.json");
+      data = await res.json();
+    } catch {
+      alert("補助金データの読み込みに失敗しました。");
+      return;
+    }
+
+    const today = new Date();
+    const results = [];
+
+    for (const s of data.subsidies) {
+      // ① ステータスチェック
+      if (s.status !== "open") continue;
+
+      // ② 事業者区分チェック
+      if (!s.target.biz_types.includes(bizType)) continue;
+
+      // ③ 業種チェック（全業種 or 一致）
+      if (!s.target.industries.includes("全業種") && !s.target.industries.includes(industry)) continue;
+
+      // ④ 従業員数チェック
+      if (employees > s.target.employee_max) continue;
+
+      // ⑤ 都道府県チェック（national = 全国対象、prefecture = 都道府県一致）
+      if (s.level === "prefecture" && s.prefecture !== prefecture) continue;
+      if (s.level === "municipal" && s.prefecture !== prefecture) continue;
+
+      // ⑥ スコアリング
+      let score = 10;
+      const matchedNeeds = needs.filter(n => s.needs_tags.includes(n));
+      const matchedBonus = bonuses.filter(b => s.bonus_conditions.includes(b));
+      score += matchedNeeds.length * 10;
+      score += matchedBonus.length * 5;
+
+      const days = daysUntil(s.deadline);
+      if (days !== Infinity && days <= 60) score += 8;
+      if (days !== Infinity && days <= 30) score += 5;
+
+      // 地方圏立地の加点
+      if (isRural && s.bonus_conditions.includes("地方圏立地")) score += 5;
+
+      // ⑦ ニーズタグが1つも一致しない場合は除外（スコア10のみ = 基本要件だけ）
+      // ただしニーズを何も選んでいない場合は全件表示
+      if (needs.length > 0 && matchedNeeds.length === 0) continue;
+
+      // 動的な補助上限額
+      let displayMax = s.amount.max_man_yen;
+      if (s.id === "jizokuka-2026") displayMax = calcJizokukaMax(s, bonuses);
+
+      results.push({ ...s, score, matchedNeeds, matchedBonus, displayMax, days });
+    }
+
+    results.sort((a, b) => b.score - a.score);
+    renderResults(results);
+  }
+
+  // ── 結果描画 ──
+  function renderResults(results) {
+    document.getElementById("form-section").style.display = "none";
+    document.getElementById("results").style.display = "block";
+    document.getElementById("step1-indicator").classList.remove("active");
+    document.getElementById("step2-indicator").classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.getElementById("result-count").textContent = `${results.length}件マッチ`;
+
+    const list = document.getElementById("result-list");
+    list.innerHTML = "";
+
+    if (results.length === 0) {
+      list.innerHTML = `
+        <div class="no-match">
+          <div class="icon">🔍</div>
+          <p>現在の条件に合う補助金が見つかりませんでした。<br>条件を変えて再度お試しください。</p>
+        </div>`;
+      return;
+    }
+
+    for (const s of results) {
+      const urgentBadge = s.days <= 60 ? `<span class="badge badge-urgent">⏰ 締切間近（残り${s.days}日）</span>` : "";
+      const levelBadge = {
+        national: '<span class="badge badge-national">国</span>',
+        prefecture: '<span class="badge badge-prefecture">都道府県</span>',
+        municipal: '<span class="badge badge-municipal">市区町村</span>',
+      }[s.level] ?? "";
+
+      const deadlineText = s.deadline
+        ? new Date(s.deadline).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" })
+        : "公募中（随時確認）";
+
+      const rateText = s.amount.rate ? `${s.amount.rate}（${s.amount.rate_note || ""}）` : s.amount.rate_note || "—";
+
+      const needTags = s.matchedNeeds.map(n =>
+        `<span class="cond-tag cond-tag-need">✓ ${n}</span>`
+      ).join("");
+      const bonusTags = s.matchedBonus.map(b =>
+        `<span class="cond-tag cond-tag-bonus">＋ ${b}</span>`
+      ).join("");
+      const condTags = needTags + bonusTags;
+
+      list.innerHTML += `
+        <div class="result-card">
+          <div class="result-card-header">
+            <div class="result-name">${s.name}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${levelBadge}
+              ${urgentBadge}
+            </div>
+          </div>
+
+          <div class="result-stats">
+            <div class="stat-box">
+              <div class="stat-label">補助上限額</div>
+              <div class="stat-value">${s.displayMax != null ? `最大 ${s.displayMax.toLocaleString()}万円` : "—"}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">補助率</div>
+              <div class="stat-value">${s.amount.rate ?? "—"}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">申請締切</div>
+              <div class="stat-value" style="font-size:.875rem">${deadlineText}</div>
+            </div>
+          </div>
+
+          ${condTags ? `<div class="matched-conditions">${condTags}</div>` : ""}
+
+          ${s.notes ? `<div class="result-notes">${s.notes}</div>` : ""}
+
+          ${s.amount.rate_note && s.id !== "jizokuka-2026" ? `<div class="result-notes" style="margin-top:-8px">${s.amount.rate_note}</div>` : ""}
+
+          <a class="btn-link" href="${s.url}" target="_blank" rel="noopener">
+            公式サイトで詳細を確認 ↗
+          </a>
+        </div>`;
+    }
+  }
+
+  // ── フォームにリセット ──
+  function resetForm() {
+    document.getElementById("form-section").style.display = "block";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("step1-indicator").classList.add("active");
+    document.getElementById("step2-indicator").classList.remove("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+
+</body>
+</html>
